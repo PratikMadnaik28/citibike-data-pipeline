@@ -3,7 +3,7 @@ name: Collect Citi Bike data
 on:
   schedule:
     # Every 15 minutes, away from the busy start of the hour
-    - cron: "7,22,37,52 * * * *"
+    - cron: "11,26,41,56 * * * *"
   workflow_dispatch: # allows a manual run from the Actions tab
 
 permissions:
