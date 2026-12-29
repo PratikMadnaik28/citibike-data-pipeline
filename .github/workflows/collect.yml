@@ -36,3 +36,6 @@ jobs:
 
       - name: Collect, check and load one snapshot
         run: python src/pipeline.py
+
+      - name: Check data quality
+        run: python src/check_quality.py
