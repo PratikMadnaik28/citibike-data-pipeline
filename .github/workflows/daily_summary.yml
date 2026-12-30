@@ -21,20 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "21"
+      - name: Build the test image
+        run: docker build --target test -t citibike-test .
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-          cache: pip
+      - name: Run all tests inside Docker
+        run: docker run --rm citibike-test
 
-      - run: pip install -r requirements-spark.txt pytest==9.1.1
-
-      - name: Test the Spark job
-        run: pytest tests/test_daily_summary.py -v
+      - name: Build the final image
+        run: docker build -t citibike .
 
       - name: Sign in to Google Cloud without a stored key
         uses: google-github-actions/auth@v3
@@ -42,5 +36,11 @@ jobs:
           workload_identity_provider: projects/560890550581/locations/global/workloadIdentityPools/github/providers/github-actions
           service_account: citibike-pipeline@electricity-forecast-518920.iam.gserviceaccount.com
 
+      # The sign-in file is shared read-only and is never saved in the image
       - name: Summarize yesterday and today
-        run: python src/daily_summary.py
+        run: |
+          docker run --rm \
+            --group-add "$(stat -c %g "$GOOGLE_APPLICATION_CREDENTIALS")" \
+            -v "$GOOGLE_APPLICATION_CREDENTIALS":/tmp/gcp.json:ro \
+            -e GOOGLE_APPLICATION_CREDENTIALS=/tmp/gcp.json \
+            citibike

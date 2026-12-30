@@ -1,0 +1,10 @@
+# Ignore everything, then allow only what the image needs.
+# This keeps credentials and local files out of the image.
+*
+!requirements.txt
+!requirements-spark.txt
+!pytest.ini
+!src
+!sql
+!tests
+**/__pycache__
